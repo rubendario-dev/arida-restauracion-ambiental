@@ -31,8 +31,9 @@ export function Home() {
     <div ref={ref} className="min-h-screen bg-arida-neutral text-arida-text">
       {/* Overlay nav */}
       <header className="absolute inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 lg:px-12">
-        <a href="#top" className="font-heading text-lg font-semibold text-white">
-          {company.name}
+        <a href="#top" className="flex items-center gap-3">
+          <img src="/logo.png" alt={company.name} className="h-11 w-11 rounded-full" />
+          <span className="font-heading text-lg font-semibold text-white">{company.name}</span>
         </a>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
@@ -292,7 +293,8 @@ export function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-arida-earth/15 px-6 py-8 text-center text-xs text-arida-text/60">
+      <footer className="flex flex-col items-center gap-3 border-t border-arida-earth/15 px-6 py-8 text-center text-xs text-arida-text/60">
+        <img src="/logo.png" alt={company.name} className="h-10 w-10 rounded-full" />
         © {new Date().getFullYear()} {company.name}
       </footer>
     </div>
