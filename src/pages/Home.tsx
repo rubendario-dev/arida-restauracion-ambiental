@@ -293,7 +293,7 @@ export function Home() {
       </section>
 
       <footer className="border-t border-arida-earth/15 px-6 py-8 text-center text-xs text-arida-text/60">
-        © {new Date().getFullYear()} {company.name}
+        ©  {company.name}
       </footer>
     </div>
   );
