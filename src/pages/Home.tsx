@@ -15,6 +15,7 @@ import { PlaceholderImage } from "../components/PlaceholderImage";
 import { iconMap } from "../lib/icons";
 import { company, services, testimonials, whyUs, faqs, galleryLabels } from "../data/content";
 import { photos, galleryPhotos, servicePhotos } from "../data/images";
+import { getContactAction } from "../lib/contact";
 
 const NAV_LINKS = ["Inicio", "Servicios", "Acerca de", "Blog", "Contacto"];
 
@@ -26,6 +27,7 @@ export function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const quote = testimonials[quoteIndex];
+  const contactAction = getContactAction(company);
 
   return (
     <div ref={ref} className="min-h-screen bg-arida-neutral text-arida-text">
@@ -63,6 +65,7 @@ export function Home() {
           tone="green"
           src={photos.hero}
           eager
+          showLabel={false}
           className="absolute inset-0 h-full w-full"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/40" />
@@ -77,9 +80,14 @@ export function Home() {
             Rescate de flora y fauna, reforestación y compensación ambiental para
             instituciones y empresas con proyectos en zonas áridas de México.
           </p>
-          <button className="rounded-full bg-arida-gold px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-arida-text transition hover:scale-103">
-            Solicitar una Cotización
-          </button>
+          <a
+            href={contactAction.href}
+            target={contactAction.target}
+            rel={contactAction.target ? "noopener noreferrer" : undefined}
+            className="inline-block rounded-full bg-arida-gold px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-arida-text transition hover:scale-103"
+          >
+            Contáctanos
+          </a>
         </div>
       </section>
 
@@ -184,6 +192,7 @@ export function Home() {
           label="Equipo en campo — 20 años de experiencia"
           tone="gold"
           src={photos.team}
+          showLabel={false}
           className="absolute inset-0 h-full w-full"
         />
         <div className="absolute inset-0 bg-black/50" />
