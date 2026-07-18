@@ -7,12 +7,14 @@ export function PlaceholderImage({
   tone = "green",
   src,
   eager = false,
+  showLabel = true,
 }: {
   label: string;
   className?: string;
   tone?: "green" | "earth" | "gold";
   src?: string;
   eager?: boolean;
+  showLabel?: boolean;
 }) {
   const gradients: Record<string, string> = {
     green: "from-arida-green-dark via-arida-green to-arida-gold",
@@ -35,9 +37,11 @@ export function PlaceholderImage({
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.25),transparent_60%)]" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-      <span className="relative z-10 m-4 rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-        {label}
-      </span>
+      {showLabel && (
+        <span className="relative z-10 m-4 rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+          {label}
+        </span>
+      )}
     </div>
   );
 }
