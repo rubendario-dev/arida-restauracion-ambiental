@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Phone,
   EnvelopeSimple,
@@ -9,15 +9,21 @@ import {
   CaretRight,
   Plus,
   Minus,
+  Check,
 } from "@phosphor-icons/react";
 import { useReveal } from "../hooks/useReveal";
 import { PlaceholderImage } from "../components/PlaceholderImage";
 import { iconMap } from "../lib/icons";
 import { company, services, testimonials, whyUs, faqs, galleryLabels } from "../data/content";
 import { photos, galleryPhotos, servicePhotos } from "../data/images";
-import { getContactAction } from "../lib/contact";
 
-const NAV_LINKS = ["Inicio", "Servicios", "Acerca de", "Blog", "Contacto"];
+const NAV_LINKS = [
+  { label: "Inicio", href: "#top" },
+  { label: "Servicios", href: "#servicios" },
+  { label: "Acerca de", href: "#acerca-de" },
+  { label: "Blog", href: "#" },
+  { label: "Contacto", href: "#contacto" },
+];
 
 export function Home() {
   const ref = useReveal<HTMLDivElement>();
@@ -25,22 +31,70 @@ export function Home() {
   const [activeService, setActiveService] = useState(0);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [copied, setCopied] = useState<"phone" | "email" | null>(null);
 
   const quote = testimonials[quoteIndex];
-  const contactAction = getContactAction(company);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > window.innerHeight * 0.75);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function copyWithFallback(text: string) {
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(el);
+    return ok;
+  }
+
+  async function copyToClipboard(text: string, which: "phone" | "email") {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      ok = copyWithFallback(text);
+    }
+    if (ok) {
+      setCopied(which);
+      setTimeout(() => setCopied((c) => (c === which ? null : c)), 2000);
+    }
+  }
 
   return (
     <div ref={ref} className="min-h-screen bg-arida-neutral text-arida-text">
-      {/* Overlay nav */}
-      <header className="absolute inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 lg:px-12">
+      {/* Overlay nav — fixed so it, and the logo, stay reachable past the hero */}
+      <header
+        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 transition-colors lg:px-12 ${
+          scrolled ? "bg-arida-green-dark/95 shadow-md backdrop-blur-sm" : "bg-transparent"
+        }`}
+      >
         <a href="#top" className="flex items-center gap-3">
           <img src="/logo.png" alt={company.name} className="h-11 w-11 rounded-full" />
           <span className="font-heading text-lg font-semibold text-white">{company.name}</span>
         </a>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
-            <a key={link} href="#" className="text-sm font-medium text-white/90 hover:text-white">
-              {link}
+            <a
+              key={link.label}
+              href={link.href}
+              className="text-sm font-medium text-white/90 hover:text-white"
+            >
+              {link.label}
             </a>
           ))}
         </nav>
@@ -50,8 +104,13 @@ export function Home() {
         {menuOpen && (
           <nav className="absolute left-0 right-0 top-full flex flex-col gap-1 bg-arida-green-dark px-6 py-3 md:hidden">
             {NAV_LINKS.map((link) => (
-              <a key={link} href="#" className="py-2 text-sm font-medium text-white">
-                {link}
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="py-2 text-sm font-medium text-white"
+              >
+                {link.label}
               </a>
             ))}
           </nav>
@@ -59,7 +118,7 @@ export function Home() {
       </header>
 
       {/* Full-bleed hero */}
-      <section id="top" className="relative flex h-[92vh] min-h-[560px] items-end">
+      <section id="top" className="relative flex h-[92vh] min-h-[560px] scroll-mt-24 items-end">
         <PlaceholderImage
           label="Restauración de flora nativa — zona árida"
           tone="green"
@@ -81,9 +140,7 @@ export function Home() {
             instituciones y empresas con proyectos en zonas áridas de México.
           </p>
           <a
-            href={contactAction.href}
-            target={contactAction.target}
-            rel={contactAction.target ? "noopener noreferrer" : undefined}
+            href="#contacto"
             className="inline-block rounded-full bg-arida-gold px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-arida-text transition hover:scale-103"
           >
             Contáctanos
@@ -130,7 +187,7 @@ export function Home() {
       </section>
 
       {/* Services — interactive tabs */}
-      <section className="px-6 py-20 lg:px-12">
+      <section id="servicios" className="scroll-mt-24 px-6 py-20 lg:px-12">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-2 text-center text-3xl font-semibold text-arida-green-dark" data-reveal>
             Nuestros servicios
@@ -187,7 +244,10 @@ export function Home() {
       </section>
 
       {/* About — full width photo band */}
-      <section className="relative flex h-[70vh] min-h-[420px] items-center">
+      <section
+        id="acerca-de"
+        className="relative flex h-[70vh] min-h-[420px] scroll-mt-24 items-center"
+      >
         <PlaceholderImage
           label="Equipo en campo — 20 años de experiencia"
           tone="gold"
@@ -246,27 +306,29 @@ export function Home() {
       </section>
 
       {/* CTA banner */}
-      <section className="bg-arida-earth px-6 py-16 text-center text-white lg:px-12">
+      <section id="contacto" className="scroll-mt-24 bg-arida-earth px-6 py-16 text-center text-white lg:px-12">
         <div data-reveal>
           <h2 className="mb-4 text-3xl font-semibold">
             Solicita una evaluación técnica para tu proyecto
           </h2>
           <p className="mb-8 text-white/85">
-            Escríbenos o llama directamente, con gusto atendemos tu consulta.
+            Toca para copiar el teléfono o el correo y escríbenos por tu medio preferido.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href={`tel:${company.phone}`}
+            <button
+              onClick={() => copyToClipboard(company.phone, "phone")}
               className="flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-arida-earth transition hover:scale-103"
             >
-              <Phone size={18} weight="fill" /> {company.phone}
-            </a>
-            <a
-              href={`mailto:${company.email}`}
+              {copied === "phone" ? <Check size={18} weight="bold" /> : <Phone size={18} weight="fill" />}
+              {copied === "phone" ? "¡Copiado!" : company.phone}
+            </button>
+            <button
+              onClick={() => copyToClipboard(company.email, "email")}
               className="flex items-center gap-2 rounded-full border border-white/60 px-6 py-3 text-sm font-semibold text-white transition hover:scale-103 hover:bg-white/10"
             >
-              <EnvelopeSimple size={18} /> {company.email}
-            </a>
+              {copied === "email" ? <Check size={18} weight="bold" /> : <EnvelopeSimple size={18} />}
+              {copied === "email" ? "¡Copiado!" : company.email}
+            </button>
           </div>
         </div>
       </section>
