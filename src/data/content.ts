@@ -4,7 +4,7 @@
 export const company = {
   name: "Árida Restauración Ambiental",
   phone: "(634) 347 9317",
-  email: "andradesquer@gmail.com",
+  email: "proyectos@aridasonora.com.mx",
   tagline: "Especialistas en restauración de ecosistemas áridos",
 };
 
